@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kedai Rota">
+<meta name="theme-color" content="#1B1F24">
+<title>Kedai Rota</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF0F2; --surface:#FFFFFF; --line:#D5D9DE; --ink:#1B1F24; --muted:#5C6570;
+  --go:#1F8A55; --maybe:#B7790B; --stop:#C2402E; --accent:#1B1F24; --accent-ink:#FFFFFF;
+  --field:#F6F7F8;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#1A1E22; --surface:#23282D; --line:#353C43; --ink:#EDEFF1; --muted:#9AA3AD;
+    --go:#2E9E66; --maybe:#F2B233; --stop:#D9533F; --accent:#F2B233; --accent-ink:#1A1E22;
+    --field:#1C2125;
+  }
+}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.45;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.wrap{max-width:520px;margin:0 auto;padding:16px 16px 40px}
+.sub{font-family:"Barlow",system-ui,sans-serif;font-weight:500;font-size:16px;color:var(--muted);margin-left:6px}
+h1{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:26px;margin:4px 0 14px}
+.verdict{border-radius:14px;padding:20px;background:var(--surface);border:1px solid var(--line);margin-bottom:14px}
+.verdict .big{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:72px;line-height:1;margin:0}
+.verdict.go{background:var(--go);border-color:var(--go);color:#fff}
+.verdict.maybe{background:var(--maybe);border-color:var(--maybe);color:#1A1E22}
+.verdict.stop{background:var(--stop);border-color:var(--stop);color:#fff}
+.verdict .why{margin:8px 0 0;font-size:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.stat b{display:block;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:28px;line-height:1.1}
+.stat span{font-size:14px;opacity:.85}
+.empty{color:var(--muted);margin:0}
+.actions{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.btn{appearance:none;border:0;border-radius:12px;padding:15px 16px;font:600 17px "Barlow",system-ui,sans-serif;cursor:pointer;
+  background:var(--accent);color:var(--accent-ink);flex:1;text-align:center;min-width:140px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);flex:0 0 auto;min-width:0}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--maybe);outline-offset:2px}
+.status{font-size:15px;color:var(--muted);min-height:1.4em;margin:0 0 12px}
+.status.err{color:var(--stop)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h2{font-size:17px;font-weight:600;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:14px;color:var(--muted)}
+input,textarea{width:100%;margin-top:4px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--field);
+  color:var(--ink);font:500 18px "Barlow",system-ui,sans-serif}
+textarea{font-size:15px;min-height:84px;resize:vertical}
+.full{grid-column:1/-1}
+.place{margin:0 0 10px}
+.place:last-child{margin:0}
+.place strong{display:block;font-weight:600}
+.place small{color:var(--muted);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:999px;padding:6px 12px;font:500 14px "Barlow",sans-serif;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+details.card summary{cursor:pointer;font-weight:600;list-style:none}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::after{content:"+";float:right;color:var(--muted)}
+details[open].card summary::after{content:"–"}
+details.card .grid,details.card .inner{margin-top:14px}
+.hint{font-size:14px;color:var(--muted);margin:10px 0 0}
+.preview{width:100%;max-height:220px;object-fit:contain;border-radius:10px;border:1px solid var(--line);margin-bottom:12px;display:none;background:var(--field)}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.hist li:first-child{border-top:0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){.verdict{transition:background .25s,color .25s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Kedai Rota <span class="sub">vale a pena?</span></h1>
+
+  <section id="verdict" class="verdict" aria-live="polite">
+    <p class="empty" id="emptyMsg">Use o Atalho do iPhone, cole o texto da oferta ou digite os valores abaixo.</p>
+    <div id="verdictBody" hidden>
+      <p class="big" id="vTitle"></p>
+      <p class="why" id="vWhy"></p>
+      <div class="stats">
+        <div class="stat"><b id="sLucro">–</b><span>lucro</span></div>
+        <div class="stat"><b id="sKm">–</b><span>por km</span></div>
+        <div class="stat"><b id="sHora">–</b><span>por hora</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button class="btn" id="pasteBtn" type="button" hidden>Colar oferta</button>
+    <label class="btn" id="printBtn" for="fileIn" hidden>Enviar print</label>
+    <input type="file" id="fileIn" accept="image/*" hidden>
+    <button class="btn ghost" id="clearBtn" type="button">Limpar</button>
+  </div>
+  <p class="status" id="status"></p>
+
+  <section class="card" id="textBox">
+    <label>Texto da oferta (o Atalho preenche sozinho; se precisar, toque aqui e escolha Colar)
+      <textarea id="rawText" placeholder="R$ 14,80  4 min (1.3 km) de distância  Viagem de 16 min (7.9 km)"></textarea></label>
+  </section>
+
+  <img id="preview" class="preview" alt="Print enviado">
+
+  <section class="card" id="placesCard" hidden>
+    <h2>Trajeto</h2>
+    <div class="place" id="pEmbarque"></div>
+    <div class="place" id="pDestino"></div>
+  </section>
+
+  <section class="card">
+    <h2>Dados da corrida</h2>
+    <div class="grid">
+      <label class="full">Valor da corrida (R$)<input id="valor" inputmode="decimal" placeholder="0,00"></label>
+      <label>Km até o passageiro<input id="kmIda" inputmode="decimal" placeholder="0"></label>
+      <label>Min até o passageiro<input id="minIda" inputmode="decimal" placeholder="0"></label>
+      <label>Km da corrida<input id="kmCorrida" inputmode="decimal" placeholder="0"></label>
+      <label>Min da corrida<input id="minCorrida" inputmode="decimal" placeholder="0"></label>
+    </div>
+  </section>
+
+  <details class="card" id="cfgBox">
+    <summary>Meu carro e minhas metas</summary>
+    <div class="grid">
+      <label class="full">Cidade onde você roda<input id="cCidade" placeholder="Ex.: Valinhos - SP"></label>
+      <label class="full">Cidades vizinhas<input id="cVizinhas" placeholder="Ex.: Campinas, Vinhedo"></label>
+      <label>Combustível (R$/litro)<input id="cComb" inputmode="decimal"></label>
+      <label>Consumo (km/litro)<input id="cKml" inputmode="decimal"></label>
+      <label>Desgaste (R$/km)<input id="cDesg" inputmode="decimal"></label>
+      <label>Custo total por km<input id="cCustoKm" disabled></label>
+      <label>Mínimo R$/km<input id="cMinKm" inputmode="decimal"></label>
+      <label>Mínimo lucro por hora<input id="cMinHora" inputmode="decimal"></label>
+    </div>
+    <p class="hint">Desgaste inclui pneus, óleo, manutenção e depreciação. Para carro popular, R$ 0,25/km é um bom começo.</p>
+  </details>
+
+  <details class="card" id="histBox">
+    <summary>Últimas ofertas</summary>
+    <div class="inner"><ul class="hist" id="hist"></ul><p class="hint" id="histEmpty">Nenhuma oferta avaliada ainda.</p></div>
+  </details>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const DEFAULTS = {cidade:"", vizinhas:"", comb:"6,00", kml:"11", desg:"0,25", minKm:"1,80", minHora:"30"};
+const CFG_KEYS = {cidade:"cCidade", vizinhas:"cVizinhas", comb:"cComb", kml:"cKml", desg:"cDesg", minKm:"cMinKm", minHora:"cMinHora"};
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+
+function num(v){ if(v==null) return NaN; const s=String(v).replace(/[^\d,.-]/g,"").replace(/\.(?=\d{3}(\D|$))/g,"").replace(",","."); return parseFloat(s); }
+function brl(n){ return isFinite(n) ? n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"}) : "–"; }
+function fmt(n,d){ return isFinite(n) ? n.toLocaleString("pt-BR",{minimumFractionDigits:0,maximumFractionDigits:d}) : ""; }
+
+/* ---------- Leitura do texto da oferta (Uber e 99) ---------- */
+function parseOffer(raw){
+  let t = String(raw||"")
+    .replace(/ /g," ")
+    .replace(/\b(?:RS|R5|R\s\$)\s?(?=\d)/g,"R$ ")   // erros comuns do OCR
+    .replace(/[ \t]+/g," ");
+  const out = {valor:NaN, kmIda:NaN, minIda:NaN, kmC:NaN, minC:NaN};
+  const toMin = (h, m) => (h ? parseInt(h,10)*60 : 0) + (m ? parseInt(m,10) : 0);
+
+  // Valor: primeiro "R$ xx,xx" que não seja um adicional ("+R$ 2,00")
+  const vals = [...t.matchAll(/(\+\s?)?R\$\s?(\d{1,4}(?:[.,]\d{3})*[.,]\d{2})/g)];
+  const main = vals.find(m => !m[1]) || vals[0];
+  if(main) out.valor = num(main[2]);
+
+  // Formato Uber: "4 min (1.3 km)" ou "1 h 5 min (45.2 km)"
+  const pairRe = /(?:(\d{1,2})\s?h\s?)?(\d{1,2})\s?min\s?\(\s?(\d{1,3}(?:[.,]\d{1,2})?)\s?km\s?\)/gi;
+  const pairs = [...t.matchAll(pairRe)].map(m => ({min:toMin(m[1],m[2]), km:num(m[3]), at:m.index}));
+  if(pairs.length >= 2){
+    out.minIda=pairs[0].min; out.kmIda=pairs[0].km; out.minC=pairs[1].min; out.kmC=pairs[1].km;
+    return out;
+  }
+  if(pairs.length === 1){
+    const after = t.slice(pairs[0].at, pairs[0].at+60).toLowerCase();
+    const before = t.slice(Math.max(0,pairs[0].at-25), pairs[0].at).toLowerCase();
+    if(/dist[âa]ncia|away/.test(after) && !/viagem|trip/.test(before)){ out.minIda=pairs[0].min; out.kmIda=pairs[0].km; }
+    else { out.minC=pairs[0].min; out.kmC=pairs[0].km; }
+    return out;
+  }
+
+  // Formato genérico (99 e outros): km e min soltos, na ordem em que aparecem
+  const kms = [...t.matchAll(/(\d{1,3}(?:[.,]\d{1,2})?)\s?km\b/gi)].map(m=>num(m[1]));
+  const mins = [...t.matchAll(/(?:(\d{1,2})\s?h\s?)?(\d{1,3})\s?min/gi)].map(m=>toMin(m[1],m[2]));
+  if(kms.length >= 2){ out.kmIda=kms[0]; out.kmC=kms[1]; }
+  else if(kms.length === 1){ out.kmC=kms[0]; }
+  if(mins.length >= 2){ out.minIda=mins[0]; out.minC=mins[1]; }
+  else if(mins.length === 1){ out.minC=mins[0]; }
+  return out;
+}
+
+/* ---------- Configuração ---------- */
+function loadCfg(){
+  const saved = store.get("vac-cfg", {});
+  for(const k in CFG_KEYS){ $(CFG_KEYS[k]).value = saved[k] ?? DEFAULTS[k]; }
+  if(!saved.comb) $("cfgBox").open = true;
+}
+function saveCfg(){ const o={}; for(const k in CFG_KEYS) o[k]=$(CFG_KEYS[k]).value; store.set("vac-cfg", o); }
+function cfg(){
+  const comb=num($("cComb").value), kml=num($("cKml").value), desg=num($("cDesg").value)||0;
+  return {custoKm:(isFinite(comb)&&kml>0 ? comb/kml : 0)+desg, minKm:num($("cMinKm").value), minHora:num($("cMinHora").value),
+    cidade:$("cCidade").value.trim(), vizinhas:$("cVizinhas").value.trim()};
+}
+
+/* ---------- Veredito ---------- */
+function evaluate(){
+  const c = cfg();
+  const valor=num($("valor").value), kmIda=num($("kmIda").value)||0, kmC=num($("kmCorrida").value),
+        minIda=num($("minIda").value)||0, minC=num($("minCorrida").value);
+  if(!(valor>0) || !(kmC>0)) return null;
+  const kmTot=kmIda+kmC, lucro=valor-c.custoKm*kmTot, porKm=valor/kmTot;
+  const minTot=minIda+(minC||0), porHora=minTot>0 ? lucro/(minTot/60) : NaN;
+  const okKm=!isFinite(c.minKm)||porKm>=c.minKm, okHora=!isFinite(porHora)||!isFinite(c.minHora)||porHora>=c.minHora;
+  let cls,title,why;
+  if(lucro<=0){ cls="stop"; title="Não vale"; why=`O custo dos ${fmt(kmTot,1)} km passa do valor: você pagaria para rodar.`; }
+  else if(okKm&&okHora){ cls="go"; title="Vale"; why=`Bate suas duas metas, já contando os ${fmt(kmIda,1)} km até o passageiro.`; }
+  else if(okKm||okHora){ cls="maybe"; title="Talvez"; why= okKm ? "Paga bem por km, mas toma muito tempo." : "Rende por hora, mas paga pouco por km rodado."; }
+  else { cls="stop"; title="Não vale"; why="Fica abaixo das suas metas de R$/km e de lucro por hora."; }
+  return {cls,title,why,lucro,porKm,porHora,valor,kmTot};
+}
+function render(){
+  $("cCustoKm").value = brl(cfg().custoKm);
+  const r = evaluate(), box=$("verdict");
+  if(!r){ box.className="verdict"; $("emptyMsg").hidden=false; $("verdictBody").hidden=true; return null; }
+  box.className="verdict "+r.cls; $("emptyMsg").hidden=true; $("verdictBody").hidden=false;
+  $("vTitle").textContent=r.title; $("vWhy").textContent=r.why;
+  $("sLucro").textContent=brl(r.lucro); $("sKm").textContent=brl(r.porKm);
+  $("sHora").textContent=isFinite(r.porHora)?brl(r.porHora):"–";
+  return r;
+}
+
+/* ---------- Histórico ---------- */
+function addHistory(r){
+  if(!r) return;
+  const h = store.get("vac-hist", []);
+  h.unshift({t:Date.now(), cls:r.cls, title:r.title, valor:r.valor, km:r.kmTot, porKm:r.porKm});
+  store.set("vac-hist", h.slice(0,30)); renderHistory();
+}
+function renderHistory(){
+  const h = store.get("vac-hist", []), ul=$("hist"); ul.innerHTML="";
+  $("histEmpty").hidden = h.length>0;
+  const color = {go:"var(--go)", maybe:"var(--maybe)", stop:"var(--stop)"};
+  h.forEach(x=>{
+    const li=document.createElement("li");
+    const a=document.createElement("span"); const dot=document.createElement("span");
+    dot.className="dot"; dot.style.background=color[x.cls];
+    a.append(dot, `${new Date(x.t).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}  ${x.title}`);
+    const b=document.createElement("span"); b.textContent=`${brl(x.valor)} · ${fmt(x.km,1)} km · ${brl(x.porKm)}/km`;
+    li.append(a,b); ul.append(li);
+  });
+}
+
+/* ---------- Entrada de texto ---------- */
+function setStatus(t, err){ const s=$("status"); s.textContent=t||""; s.className="status"+(err?" err":""); }
+function fill(d){
+  const put=(id,v,dec)=>{ $(id).value = isFinite(v) ? fmt(v,dec) : ""; };
+  $("valor").value = isFinite(d.valor) ? d.valor.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}) : ""; put("kmIda",d.kmIda,1); put("minIda",d.minIda,0); put("kmCorrida",d.kmC,1); put("minCorrida",d.minC,0);
+}
+function readText(text, source){
+  $("rawText").value = text;
+  const d = parseOffer(text);
+  fill(d);
+  const r = render();
+  if(r){ addHistory(r); setStatus(source ? `Lido ${source}. Confira os números.` : "Confira os números."); }
+  else { $("textBox").open = true; setStatus("Não achei valor e km no texto. Confira o texto abaixo ou digite os valores.", true); }
+}
+
+$("pasteBtn").onclick = async ()=>{
+  try{
+    const t = await navigator.clipboard.readText();
+    if(t && t.trim()) return readText(t, "da área de transferência");
+    setStatus("A área de transferência está vazia.", true);
+  }catch(e){
+    $("textBox").open = true; $("rawText").focus();
+    setStatus("Toque no campo de texto e escolha Colar.");
+  }
+};
+$("rawText").addEventListener("input", ()=>{ const d=parseOffer($("rawText").value); fill(d); render(); });
+$("rawText").addEventListener("paste", ()=> setTimeout(()=>{ readText($("rawText").value, "do texto colado"); $("rawText").blur(); }, 0));
+
+function clearAll(){
+  ["valor","kmIda","minIda","kmCorrida","minCorrida","rawText"].forEach(id=>$(id).value="");
+  $("placesCard").hidden=true; $("preview").style.display="none"; setStatus(""); render();
+}
+$("clearBtn").onclick = clearAll;
+Object.values(CFG_KEYS).forEach(id=>$(id).addEventListener("input",()=>{saveCfg();render();}));
+["valor","kmIda","minIda","kmCorrida","minCorrida"].forEach(id=>$(id).addEventListener("input",render));
+
+loadCfg(); renderHistory(); render();
+/* Fora do Claude (Safari / tela de início) o botão Colar consegue ler a área de transferência */
+try{ if(window.top === window && navigator.clipboard && navigator.clipboard.readText) $("pasteBtn").hidden = false; }catch(e){}
+
+/* Texto vindo do Atalho do iPhone: ?t=... ou #t=... */
+(function(){
+  let t = null;
+  try{ t = new URLSearchParams(location.search).get("t"); }catch(e){}
+  if(!t && location.hash.startsWith("#t=")){ try{ t = decodeURIComponent(location.hash.slice(3)); }catch(e){} }
+  if(t){ readText(t, "pelo Atalho"); try{ history.replaceState(null,"",location.pathname); }catch(e){} }
+})();
+
+/* ---------- Leitura de print com o Claude (só funciona aberto pelo Claude) ---------- */
+function renderPlace(el, label, p){
+  el.innerHTML="";
+  if(!p || (!p.rua && !p.bairro)){ el.hidden=true; return; }
+  el.hidden=false;
+  const strong=document.createElement("strong");
+  strong.textContent = label+": "+[p.rua,p.bairro].filter(Boolean).join(", ");
+  const small=document.createElement("small");
+  const cands = Array.isArray(p.cidades_possiveis) ? p.cidades_possiveis.filter(Boolean) : [];
+  const pick = p.cidade || cands[0] || "";
+  small.textContent = pick ? (p.confianca==="alta" ? pick : pick+" (provável)") : "Cidade não identificada";
+  el.append(strong, small);
+  if(cands.length>1 && p.confianca!=="alta"){
+    const chips=document.createElement("div"); chips.className="chips";
+    cands.forEach(cn=>{
+      const b=document.createElement("button"); b.type="button"; b.className="chip"; b.textContent=cn;
+      b.setAttribute("aria-pressed", cn===pick?"true":"false");
+      b.onclick=()=>{ chips.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed","false")); b.setAttribute("aria-pressed","true"); small.textContent=cn; };
+      chips.append(b);
+    });
+    el.append(chips);
+  }
+}
+const ERR = {
+  not_granted:"Você não autorizou o uso do Claude. Use o texto ou digite os valores.",
+  rate_limited:"Muitas leituras seguidas. Espere um pouco e tente de novo.",
+  image_rejected:"Não consegui abrir essa imagem. Tente outro print.",
+  session_expired:"Sua sessão expirou. Entre no Claude de novo.",
+  invalid_json:"Não consegui ler os dados do print. Tente de novo.",
+};
+let busy=false;
+async function analyze(file, sample){
+  if(busy) return; busy=true;
+  const c=cfg();
+  $("preview").src=URL.createObjectURL(file); $("preview").style.display="block";
+  setStatus("Lendo o print…");
+  const ctx=[c.cidade?`O motorista trabalha em: ${c.cidade}.`:"", c.vizinhas?`Cidades vizinhas onde ele também roda: ${c.vizinhas}.`:""].filter(Boolean).join(" ");
+  const prompt=`A imagem é um print da tela de oferta de corrida de app de motorista (Uber ou 99), no Brasil. ${ctx}
+Extraia os dados. O print costuma mostrar só rua e bairro: deduza a cidade usando a cidade do motorista, as vizinhas e a distância. Se o bairro existir em mais de uma dessas cidades, liste as possíveis e use confianca "media" ou "baixa".
+Responda só com JSON (números com ponto decimal, null se não aparecer):
+{"valor":18.5,"km_ate_embarque":1.2,"min_ate_embarque":4,"km_corrida":7.8,"min_corrida":17,
+ "embarque":{"rua":"...","bairro":"...","cidade":"...","cidades_possiveis":["..."],"confianca":"alta|media|baixa"},
+ "destino":{"rua":"...","bairro":"...","cidade":"...","cidades_possiveis":["..."],"confianca":"alta|media|baixa"}}`;
+  try{
+    const d = await sample.json(prompt, {images:file, modelTier:"quick"});
+    fill({valor:Number(d.valor), kmIda:Number(d.km_ate_embarque), minIda:Number(d.min_ate_embarque), kmC:Number(d.km_corrida), minC:Number(d.min_corrida)});
+    $("placesCard").hidden=false;
+    renderPlace($("pEmbarque"),"Embarque",d.embarque); renderPlace($("pDestino"),"Destino",d.destino);
+    if($("pEmbarque").hidden && $("pDestino").hidden) $("placesCard").hidden=true;
+    const r=render(); addHistory(r);
+    setStatus("Confira os números. Se algo saiu errado, é só corrigir.");
+  }catch(e){
+    setStatus(ERR[e&&e.code] || "A leitura falhou. Tente de novo ou digite os valores.", true);
+    if(e && ["not_granted","sampling_disabled","images_unavailable"].includes(e.code)) $("printBtn").hidden=true;
+  }finally{ busy=false; $("fileIn").value=""; }
+}
+(async()=>{
+  if(!window.claude || !claude.use) return;
+  const sample = await claude.use("sample");
+  if(!sample) return;
+  const lim = await sample.limits().catch(()=>null);
+  if(!lim || !lim.images) return;
+  $("printBtn").hidden=false;
+  $("fileIn").addEventListener("change", e=>{ const f=e.target.files&&e.target.files[0]; if(f) analyze(f, sample); });
+})();
+</script>
+</body>
+</html>
