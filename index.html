@@ -12,50 +12,86 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#EEF0F2; --surface:#FFFFFF; --line:#D5D9DE; --ink:#1B1F24; --muted:#5C6570;
-  --go:#1F8A55; --maybe:#B7790B; --stop:#C2402E; --accent:#1B1F24; --accent-ink:#FFFFFF;
-  --field:#F6F7F8;
-  box-sizing:border-box;
+  --bg:#EEF0F2; --surface:#FFFFFF; --line:#D5D9DE; --ink:#1B1F24; --muted:#56606B;
+  --go:#17784A; --maybe:#B7790B; --stop:#B83A28; --accent:#1B1F24; --accent-ink:#FFFFFF;
+  --field:#F6F7F8; --focus:#B7790B;
 }
 @media (prefers-color-scheme: dark){
-  :root{
+  :root:not([data-theme="light"]){
     --bg:#1A1E22; --surface:#23282D; --line:#353C43; --ink:#EDEFF1; --muted:#9AA3AD;
-    --go:#2E9E66; --maybe:#F2B233; --stop:#D9533F; --accent:#F2B233; --accent-ink:#1A1E22;
-    --field:#1C2125;
+    --go:#17784A; --maybe:#F2B233; --stop:#B83A28; --accent:#F2B233; --accent-ink:#1A1E22;
+    --field:#1C2125; --focus:#F2B233;
   }
 }
-*,*::before,*::after{box-sizing:inherit}
+:root[data-theme="dark"]{
+  --bg:#1A1E22; --surface:#23282D; --line:#353C43; --ink:#EDEFF1; --muted:#9AA3AD;
+  --go:#17784A; --maybe:#F2B233; --stop:#B83A28; --accent:#F2B233; --accent-ink:#1A1E22;
+  --field:#1C2125; --focus:#F2B233;
+}
+*,*::before,*::after{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);
   font-family:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.45;
-  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);-webkit-text-size-adjust:100%}
 .wrap{max-width:520px;margin:0 auto;padding:16px 16px 40px}
 .sub{font-family:"Barlow",system-ui,sans-serif;font-weight:500;font-size:16px;color:var(--muted);margin-left:6px}
 h1{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:26px;margin:4px 0 14px}
-.verdict{border-radius:14px;padding:20px;background:var(--surface);border:1px solid var(--line);margin-bottom:14px}
+.num{font-variant-numeric:tabular-nums}
+
+.verdict{border-radius:14px;padding:20px;background:var(--surface);border:1px solid var(--line);margin-bottom:12px}
 .verdict .big{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:72px;line-height:1;margin:0}
 .verdict.go{background:var(--go);border-color:var(--go);color:#fff}
 .verdict.maybe{background:var(--maybe);border-color:var(--maybe);color:#1A1E22}
 .verdict.stop{background:var(--stop);border-color:var(--stop);color:#fff}
-.verdict .why{margin:8px 0 0;font-size:16px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
-.stat b{display:block;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:28px;line-height:1.1}
-.stat span{font-size:14px;opacity:.85}
+.verdict .why{margin:8px 0 0;font-size:16px;font-weight:500}
+.verdict .need{margin:10px 0 0;font-size:16px;font-weight:600}
+.verdict .warn{margin:8px 0 0;font-size:14px;opacity:.9}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.stat b{display:block;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat span{font-size:13px;opacity:.9}
+@media (max-width:440px){.stat b{font-size:21px}.stats{gap:6px}}
+@media (max-width:340px){.stats{grid-template-columns:repeat(2,1fr)}}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tag{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.18)}
+.verdict:not(.go):not(.stop):not(.maybe) .tag{background:var(--field)}
 .empty{color:var(--muted);margin:0}
-.actions{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+
+.decide{display:flex;gap:10px;margin-bottom:12px}
 .btn{appearance:none;border:0;border-radius:12px;padding:15px 16px;font:600 17px "Barlow",system-ui,sans-serif;cursor:pointer;
-  background:var(--accent);color:var(--accent-ink);flex:1;text-align:center;min-width:140px}
+  background:var(--accent);color:var(--accent-ink);flex:1;text-align:center;min-width:120px;min-height:52px}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);flex:0 0 auto;min-width:0}
-.btn:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--maybe);outline-offset:2px}
+.btn.ok{background:var(--go);color:#fff}
+.btn.no{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.btn[aria-pressed="true"]{box-shadow:inset 0 0 0 3px var(--ink)}
+.btn.small{min-height:40px;padding:9px 14px;font-size:15px}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,.chip:focus-visible,.switch input:focus-visible+span{outline:3px solid var(--focus);outline-offset:2px}
+.actions{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap}
 .status{font-size:15px;color:var(--muted);min-height:1.4em;margin:0 0 12px}
 .status.err{color:var(--stop)}
+
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
 .card h2{font-size:17px;font-weight:600;margin:0 0 12px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 label{display:block;font-size:14px;color:var(--muted)}
 input,textarea{width:100%;margin-top:4px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--field);
   color:var(--ink);font:500 18px "Barlow",system-ui,sans-serif}
-textarea{font-size:15px;min-height:84px;resize:vertical}
+input:disabled{opacity:1;color:var(--ink);-webkit-text-fill-color:var(--ink)}
+textarea{font-size:16px;min-height:84px;resize:vertical}
 .full{grid-column:1/-1}
+.switch{display:flex;align-items:center;gap:12px;color:var(--ink);font-size:15px;cursor:pointer}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch span{flex:0 0 auto;width:46px;height:28px;border-radius:999px;background:var(--line);position:relative;transition:background .2s}
+.switch span::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.switch input:checked+span{background:var(--go)}
+.switch input:checked+span::after{transform:translateX(18px)}
+.switch small{display:block;color:var(--muted);font-size:13px}
+
+.today .row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.today b{display:block;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+.today span{font-size:13px;color:var(--muted)}
+.bar{height:10px;border-radius:999px;background:var(--field);border:1px solid var(--line);margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--go);width:0;transition:width .3s}
+.today p{margin:8px 0 0;font-size:14px;color:var(--muted)}
+
 .place{margin:0 0 10px}
 .place:last-child{margin:0}
 .place strong{display:block;font-weight:600}
@@ -73,7 +109,9 @@ details.card .grid,details.card .inner{margin-top:14px}
 .hist{list-style:none;margin:0;padding:0}
 .hist li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
 .hist li:first-child{border-top:0}
+.hist .r{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.mark{font-size:12px;font-weight:600;margin-left:6px;padding:1px 7px;border-radius:999px;border:1px solid var(--line)}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:no-preference){.verdict{transition:background .25s,color .25s}}
 </style>
@@ -87,12 +125,33 @@ details.card .grid,details.card .inner{margin-top:14px}
     <div id="verdictBody" hidden>
       <p class="big" id="vTitle"></p>
       <p class="why" id="vWhy"></p>
+      <p class="need" id="vNeed" hidden></p>
       <div class="stats">
         <div class="stat"><b id="sLucro">–</b><span>lucro</span></div>
         <div class="stat"><b id="sKm">–</b><span>por km</span></div>
-        <div class="stat"><b id="sHora">–</b><span>por hora</span></div>
+        <div class="stat"><b id="sHora">–</b><span>lucro/hora</span></div>
+        <div class="stat"><b id="sCusto">–</b><span>custo</span></div>
       </div>
+      <p class="warn" id="vWarn" hidden></p>
+      <div class="tags" id="vTags" hidden></div>
     </div>
+  </section>
+
+  <div class="decide" id="decide" hidden>
+    <button class="btn ok" id="accBtn" type="button" aria-pressed="false">Aceitei</button>
+    <button class="btn no" id="rejBtn" type="button" aria-pressed="false">Recusei</button>
+  </div>
+
+  <section class="card today" id="todayCard" hidden aria-label="Resumo de hoje">
+    <h2>Hoje</h2>
+    <div class="row">
+      <div><b id="tN">0</b><span>corridas</span></div>
+      <div><b id="tBruto">–</b><span>faturado</span></div>
+      <div><b id="tLucro">–</b><span>lucro</span></div>
+      <div><b id="tHora">–</b><span>lucro/hora</span></div>
+    </div>
+    <div class="bar" id="tBarWrap" hidden><i id="tBar"></i></div>
+    <p id="tMeta"></p>
   </section>
 
   <div class="actions">
@@ -101,11 +160,11 @@ details.card .grid,details.card .inner{margin-top:14px}
     <input type="file" id="fileIn" accept="image/*" hidden>
     <button class="btn ghost" id="clearBtn" type="button">Limpar</button>
   </div>
-  <p class="status" id="status"></p>
+  <p class="status" id="status" role="status"></p>
 
   <section class="card" id="textBox">
     <label>Texto da oferta (o Atalho preenche sozinho; se precisar, toque aqui e escolha Colar)
-      <textarea id="rawText" placeholder="R$ 14,80  4 min (1.3 km) de distância  Viagem de 16 min (7.9 km)"></textarea></label>
+      <textarea id="rawText" placeholder="R$ 14,80  4 min (1,3 km) de distância  Viagem de 16 min (7,9 km)"></textarea></label>
   </section>
 
   <img id="preview" class="preview" alt="Print enviado">
@@ -119,11 +178,13 @@ details.card .grid,details.card .inner{margin-top:14px}
   <section class="card">
     <h2>Dados da corrida</h2>
     <div class="grid">
-      <label class="full">Valor da corrida (R$)<input id="valor" inputmode="decimal" placeholder="0,00"></label>
-      <label>Km até o passageiro<input id="kmIda" inputmode="decimal" placeholder="0"></label>
-      <label>Min até o passageiro<input id="minIda" inputmode="decimal" placeholder="0"></label>
-      <label>Km da corrida<input id="kmCorrida" inputmode="decimal" placeholder="0"></label>
-      <label>Min da corrida<input id="minCorrida" inputmode="decimal" placeholder="0"></label>
+      <label class="full">Valor da corrida (R$)<input id="valor" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
+      <label>Km até o passageiro<input id="kmIda" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+      <label>Min até o passageiro<input id="minIda" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+      <label>Km da corrida<input id="kmCorrida" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+      <label>Min da corrida<input id="minCorrida" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+      <label class="switch full"><input type="checkbox" id="volta"><span></span>
+        <div>Volta vazia<small>O destino é longe da sua área: conta a volta sem passageiro.</small></div></label>
     </div>
   </section>
 
@@ -138,142 +199,384 @@ details.card .grid,details.card .inner{margin-top:14px}
       <label>Custo total por km<input id="cCustoKm" disabled></label>
       <label>Mínimo R$/km<input id="cMinKm" inputmode="decimal"></label>
       <label>Mínimo lucro por hora<input id="cMinHora" inputmode="decimal"></label>
+      <label>Valor mínimo (R$)<input id="cMinValor" inputmode="decimal" placeholder="sem mínimo"></label>
+      <label>Máx. km até o passageiro<input id="cMaxIda" inputmode="decimal" placeholder="sem limite"></label>
+      <label>Velocidade média (km/h)<input id="cVel" inputmode="decimal"></label>
+      <label>Meta do dia (R$ de lucro)<input id="cMetaDia" inputmode="decimal" placeholder="sem meta"></label>
+      <label class="switch full"><input type="checkbox" id="cFalar"><span></span>
+        <div>Falar o veredito<small>Lê em voz alta quando a oferta chega. O iPhone pode bloquear se o app abrir sem um toque.</small></div></label>
     </div>
-    <p class="hint">Desgaste inclui pneus, óleo, manutenção e depreciação. Para carro popular, R$ 0,25/km é um bom começo.</p>
+    <p class="hint">Desgaste inclui pneus, óleo, manutenção e depreciação. Para carro popular, R$ 0,25/km é um bom começo. Carro elétrico ou GNV: use R$ por kWh ou m³ e km por kWh ou m³.</p>
+    <p class="hint">A velocidade média só é usada quando a oferta não mostra o tempo.</p>
   </details>
 
   <details class="card" id="histBox">
     <summary>Últimas ofertas</summary>
-    <div class="inner"><ul class="hist" id="hist"></ul><p class="hint" id="histEmpty">Nenhuma oferta avaliada ainda.</p></div>
+    <div class="inner"><ul class="hist" id="hist"></ul><p class="hint" id="histEmpty">Nenhuma oferta avaliada ainda.</p>
+      <p><button class="btn ghost small" id="histClear" type="button" hidden>Apagar histórico</button></p></div>
   </details>
 </div>
 
+<script id="kr-core">
+/* ===================== Núcleo (sem DOM; testado em tests/core.test.mjs) ===================== */
+var KR = (function(){
+  "use strict";
+
+  /* Número brasileiro ou americano: "1.234,56" "14,80" "14.80" "1,3" "0.500" */
+  function num(v){
+    if(v==null) return NaN;
+    if(typeof v === "number") return v;
+    var s = String(v).trim().replace(/[^\d,.\-]/g,"").replace(/[.,]+$/,"");
+    if(!s) return NaN;
+    var lc = s.lastIndexOf(","), ld = s.lastIndexOf(".");
+    if(lc>=0 && ld>=0){
+      var dec = lc>ld ? "," : ".", th = dec==="," ? "." : ",";
+      s = s.split(th).join("").replace(dec,".");
+    } else if(lc>=0){
+      s = s.split(",").length>2 ? s.split(",").join("") : s.replace(",",".");
+    } else if(ld>=0 && s.split(".").length>2){
+      s = s.split(".").join("");
+    }
+    return parseFloat(s);
+  }
+
+  function normalize(raw){
+    return String(raw||"")
+      .replace(/[   ]/g," ")
+      .replace(/R\s+\$/g,"R$")
+      .replace(/\b(?:RS|R5|R\$\$)\s?(?=\d)/g,"R$ ")          /* erros comuns do OCR */
+      .replace(/(\d)\s?[kK][mM][sS]?\b/g,"$1 km")
+      .replace(/(\d)\s?[kK][nN]\b/g,"$1 km")
+      .replace(/[ \t]+/g," ");
+  }
+
+  var LETTER = /[a-zà-úA-ZÀ-Ú]/;
+  function prevOk(t, i){ var c = t.charAt(i-1); return !(c && /[\d.,]/.test(c)); }
+  function nextOk(t, i){ var c = t.charAt(i); return !(c && (LETTER.test(c) || c==="/" || c==="²")); }
+
+  function moneyTokens(t){
+    var re = /(\+\s?)?R\$\s?(\d+(?:[.,]\d+)*)/g, out = [], m;
+    while((m = re.exec(t))){
+      var end = m.index + m[0].length;
+      var after = t.slice(end, end+16).toLowerCase();
+      var before = t.slice(Math.max(0, m.index-24), m.index).toLowerCase();
+      var perUnit = /^\s*(?:\/|por\s)\s*(?:km|quil|min|h\b|hr|hora)/.test(after);
+      var extra = !!m[1] || /(inclui|din[âa]mic|promo|b[ôo]nus|gorjeta|extra|incentivo)/.test(before.slice(-14))
+                  || /^\s*(?:de\s)?(?:din[âa]mic|extra|b[ôo]nus|promo|incentivo|gorjeta)/.test(after);
+      out.push({v:num(m[2]), at:m.index, perUnit:perUnit, extra:extra});
+    }
+    return out;
+  }
+
+  /* Tempo: "4 min", "16 minutos", "1 h 5 min", "1h05", "1 h" */
+  function timeTokens(t){
+    var re = /(\d{1,2})\s?(?:h|hr|hrs|horas?)(?![a-zà-ú])(?:\s?e?\s?(\d{1,2})\s?min(?:utos?)?(?![a-zà-ú])|(\d{2})(?!\d))?|(\d{1,3})\s?min(?:utos?)?(?![a-zà-ú])/gi;
+    var out = [], m;
+    while((m = re.exec(t))){
+      if(!prevOk(t, m.index)) continue;
+      var v = m[4]!=null ? parseInt(m[4],10) : parseInt(m[1],10)*60 + parseInt(m[2]||m[3]||"0",10);
+      out.push({v:v, at:m.index, end:m.index+m[0].length, kind:"min"});
+    }
+    return out;
+  }
+
+  /* Distância: "7,9 km", "1.3km", "800 m", "800 metros" */
+  function distTokens(t){
+    var re = /(\d{1,4}(?:[.,]\d{1,3})?)\s?(km|quil[ôo]metros?|metros?|m)/gi;
+    var out = [], m;
+    while((m = re.exec(t))){
+      var end = m.index + m[0].length;
+      if(!prevOk(t, m.index) || !nextOk(t, end)) continue;
+      var n = num(m[1]), unit = m[2].toLowerCase();
+      if(unit==="m" || unit.indexOf("metro")===0 && unit.indexOf("quil")!==0) n = n/1000;
+      out.push({v:n, at:m.index, end:end, kind:"km"});
+    }
+    return out;
+  }
+
+  var PICK_AFTER = /^[\s()·•|\-,]*(?:de\s)?(?:dist[âa]ncia|away|at[ée] (?:o|a) (?:passageir|embarque|busca|cliente))/i;
+  var PICK_BEFORE = /(embarque|buscar|busca|at[ée] (?:o|a) passageir|retirada|pickup|chegada)[^\d]*$/i;
+  var TRIP_BEFORE = /(viagem|trip|corrida|destino|percurso|trajeto|entrega)[^\d]*$/i;
+
+  function parseOffer(raw){
+    var t = normalize(raw);
+    var out = {valor:NaN, kmIda:NaN, minIda:NaN, kmC:NaN, minC:NaN, paradas:0, categoria:"", nota:NaN, dinamica:false};
+
+    /* Valor: primeiro R$ que não seja por km/min nem adicional */
+    var money = moneyTokens(t);
+    var main = money.filter(function(x){ return !x.perUnit && !x.extra && x.v>0; })[0]
+            || money.filter(function(x){ return !x.perUnit && x.v>0; })[0];
+    if(main) out.valor = main.v;
+
+    /* Junta tempo e distância vizinhos em pares: "4 min (1,3 km)", "1,2 km · 4 min" */
+    var toks = timeTokens(t).concat(distTokens(t)).sort(function(a,b){ return a.at-b.at; });
+    var items = [];
+    for(var i=0;i<toks.length;i++){
+      var a = toks[i], b = toks[i+1];
+      if(b && a.kind!==b.kind && /^[\s()·•|\-,]{0,6}$/.test(t.slice(a.end, b.at))){
+        var it = {at:a.at, end:b.end}; it[a.kind]=a.v; it[b.kind]=b.v; items.push(it); i++;
+      } else {
+        var one = {at:a.at, end:a.end}; one[a.kind]=a.v; items.push(one);
+      }
+    }
+    /* Rótulo de cada item pelo texto em volta */
+    for(var j=0;j<items.length;j++){
+      var prevEnd = j>0 ? items[j-1].end : 0;
+      var before = t.slice(Math.max(prevEnd, items[j].at-30), items[j].at);
+      var nextAt = j<items.length-1 ? items[j+1].at : t.length;
+      var after = t.slice(items[j].end, Math.min(nextAt, items[j].end+30));
+      if(PICK_AFTER.test(after) || PICK_BEFORE.test(before)) items[j].lab = "ida";
+      else if(TRIP_BEFORE.test(before)) items[j].lab = "c";
+    }
+    /* Para cada campo: rótulo manda; sem rótulo, o primeiro é a busca e o seguinte a corrida */
+    ["km","min"].forEach(function(f){
+      var list = items.filter(function(x){ return x[f]!=null && isFinite(x[f]); });
+      var slot = {ida:NaN, c:NaN};
+      list.forEach(function(x){ if(x.lab && !isFinite(slot[x.lab])) { slot[x.lab]=x[f]; x["used_"+f]=1; } });
+      var rest = list.filter(function(x){ return !x["used_"+f]; });
+      if(rest.length){
+        if(!isFinite(slot.ida) && !isFinite(slot.c)){
+          if(rest.length===1) slot.c = rest[0][f];
+          else { slot.ida = rest[0][f]; slot.c = rest[1][f]; }
+        } else if(!isFinite(slot.c)) slot.c = rest[0][f];
+        else if(!isFinite(slot.ida) && rest.length && rest[0].at < (list.filter(function(x){return x.lab==="c";})[0]||{at:Infinity}).at) slot.ida = rest[0][f];
+      }
+      if(f==="km"){ out.kmIda=slot.ida; out.kmC=slot.c; } else { out.minIda=slot.ida; out.minC=slot.c; }
+    });
+
+    var low = t.toLowerCase();
+    var mp = low.match(/(\d+)\s*paradas?/) || low.match(/\+\s*(\d+)\s*parada/);
+    out.paradas = mp ? parseInt(mp[1],10) : (/\bparada\b/.test(low) ? 1 : 0);
+    var mc = low.match(/\b(uber\s?x|comfort|confort|black|flash|moto|juntos|99\s?pop|pop|top|priorit[áa]ri[ao]|prioridade|envios?|entrega)\b/);
+    if(mc) out.categoria = mc[1].replace(/\s+/g,"").replace(/^uberx$/,"UberX").replace(/^./, function(c){ return c.toUpperCase(); });
+    var mn = t.match(/(?:★|⭐|☆)\s?([1-5][.,]\d{1,2})|(?:^|[^\d.,])([1-5][.,]\d{1,2})\s?(?:★|⭐|☆|estrelas?)/);
+    if(mn) out.nota = num(mn[1]||mn[2]);
+    out.dinamica = /din[âa]mic|surge/.test(low);
+    return out;
+  }
+
+  /* Custo por km: combustível/consumo + desgaste */
+  function custoKm(c){
+    var comb=num(c.comb), kml=num(c.kml), desg=num(c.desg);
+    return (isFinite(comb) && kml>0 ? comb/kml : 0) + (isFinite(desg) ? desg : 0);
+  }
+
+  function evaluate(o, c){
+    var valor=num(o.valor), kmC=num(o.kmC);
+    if(!(valor>0) || !(kmC>0)) return null;
+    var vel = num(c.vel); if(!(vel>0)) vel = 25;
+    var warns = [];
+    var kmIda = num(o.kmIda), minIda = num(o.minIda), minC = num(o.minC);
+    var kmIdaKnown = kmIda>=0;
+    if(!kmIdaKnown){ kmIda = 0; warns.push("Sem a distância até o passageiro: considerei 0 km."); }
+    if(!(minC>0)){ minC = kmC/vel*60; warns.push("Tempo da corrida estimado em "+Math.round(minC)+" min (média de "+vel+" km/h)."); }
+    if(!(minIda>=0)){ minIda = kmIda/vel*60; if(kmIda>0) warns.push("Tempo até o passageiro estimado."); }
+    var kmVolta = o.volta ? kmC : 0, minVolta = o.volta ? minC : 0;
+
+    var ck = custoKm(c);
+    var kmTot = kmIda + kmC + kmVolta, minTot = minIda + minC + minVolta;
+    var custo = ck*kmTot, lucro = valor - custo, porKm = valor/kmTot;
+    var porHora = minTot>0 ? lucro/(minTot/60) : NaN;
+
+    var minKm=num(c.minKm), minHora=num(c.minHora), minValor=num(c.minValor), maxIda=num(c.maxIda);
+    var checks = [];
+    if(isFinite(minKm) && minKm>0) checks.push({k:"km", ok:porKm>=minKm, ratio:porKm/minKm, label:"por km", val:porKm, goal:minKm, money:true});
+    if(isFinite(minHora) && minHora>0 && isFinite(porHora)) checks.push({k:"hora", ok:porHora>=minHora, ratio:porHora/minHora, label:"lucro/hora", val:porHora, goal:minHora, money:true});
+    if(isFinite(minValor) && minValor>0) checks.push({k:"valor", ok:valor>=minValor, ratio:valor/minValor, label:"valor", val:valor, goal:minValor, money:true});
+    if(isFinite(maxIda) && maxIda>0 && kmIdaKnown) checks.push({k:"ida", ok:kmIda<=maxIda, ratio:kmIda>0 ? maxIda/kmIda : 1, label:"busca", val:kmIda, goal:maxIda, money:false});
+    var fails = checks.filter(function(x){ return !x.ok; });
+
+    /* Quanto a corrida teria que pagar para bater as metas de dinheiro */
+    var need = Math.max(
+      custo + 0.01,
+      isFinite(minKm) && minKm>0 ? minKm*kmTot : 0,
+      isFinite(minHora) && minHora>0 ? custo + minHora*minTot/60 : 0,
+      isFinite(minValor) && minValor>0 ? minValor : 0
+    );
+    need = Math.ceil(need*10 - 1e-9)/10;
+
+    var cls;
+    if(lucro<=0) cls = "stop";
+    else if(!fails.length) cls = "go";
+    else if(fails.length===1 && fails[0].ratio>=0.8) cls = "maybe";
+    else cls = "stop";
+    var title = cls==="go" ? "Vale" : cls==="maybe" ? "Talvez" : "Não vale";
+
+    return {cls:cls, title:title, valor:valor, kmTot:kmTot, minTot:minTot, kmIda:kmIda, kmC:kmC, kmVolta:kmVolta,
+      custo:custo, custoKm:ck, lucro:lucro, porKm:porKm, porHora:porHora, checks:checks, fails:fails,
+      need:need, warns:warns, minC:minC, minIda:minIda};
+  }
+
+  function sameDay(a, b){ var x=new Date(a), y=new Date(b); return x.getFullYear()===y.getFullYear() && x.getMonth()===y.getMonth() && x.getDate()===y.getDate(); }
+
+  function daySummary(hist, now){
+    var acc = (hist||[]).filter(function(h){ return h.dec==="ok" && sameDay(h.t, now); });
+    var seen = (hist||[]).filter(function(h){ return sameDay(h.t, now); });
+    var s = {n:acc.length, bruto:0, lucro:0, km:0, min:0, vistas:seen.length};
+    acc.forEach(function(h){ s.bruto+=+h.valor||0; s.lucro+=+h.lucro||0; s.km+=+h.km||0; s.min+=+h.min||0; });
+    s.porHora = s.min>0 ? s.lucro/(s.min/60) : NaN;
+    return s;
+  }
+
+  return {num:num, normalize:normalize, parseOffer:parseOffer, custoKm:custoKm, evaluate:evaluate, daySummary:daySummary, sameDay:sameDay};
+})();
+if(typeof module!=="undefined") module.exports = KR;
+</script>
+
 <script>
+/* ===================== Interface ===================== */
 const $ = id => document.getElementById(id);
-const DEFAULTS = {cidade:"", vizinhas:"", comb:"6,00", kml:"11", desg:"0,25", minKm:"1,80", minHora:"30"};
-const CFG_KEYS = {cidade:"cCidade", vizinhas:"cVizinhas", comb:"cComb", kml:"cKml", desg:"cDesg", minKm:"cMinKm", minHora:"cMinHora"};
+const DEFAULTS = {cidade:"", vizinhas:"", comb:"6,00", kml:"11", desg:"0,25", minKm:"1,80", minHora:"30", minValor:"", maxIda:"", vel:"25", metaDia:"", falar:false};
+const CFG_KEYS = {cidade:"cCidade", vizinhas:"cVizinhas", comb:"cComb", kml:"cKml", desg:"cDesg", minKm:"cMinKm", minHora:"cMinHora",
+  minValor:"cMinValor", maxIda:"cMaxIda", vel:"cVel", metaDia:"cMetaDia", falar:"cFalar"};
+const FIELDS = ["valor","kmIda","minIda","kmCorrida","minCorrida"];
+const HIST_MAX = 300;
 const store = {
   get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 };
-
-function num(v){ if(v==null) return NaN; const s=String(v).replace(/[^\d,.-]/g,"").replace(/\.(?=\d{3}(\D|$))/g,"").replace(",","."); return parseFloat(s); }
+const num = KR.num;
 function brl(n){ return isFinite(n) ? n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"}) : "–"; }
+function brl0(n){ return isFinite(n) ? n.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0,minimumFractionDigits:0}) : "–"; }
 function fmt(n,d){ return isFinite(n) ? n.toLocaleString("pt-BR",{minimumFractionDigits:0,maximumFractionDigits:d}) : ""; }
-
-/* ---------- Leitura do texto da oferta (Uber e 99) ---------- */
-function parseOffer(raw){
-  let t = String(raw||"")
-    .replace(/ /g," ")
-    .replace(/\b(?:RS|R5|R\s\$)\s?(?=\d)/g,"R$ ")   // erros comuns do OCR
-    .replace(/[ \t]+/g," ");
-  const out = {valor:NaN, kmIda:NaN, minIda:NaN, kmC:NaN, minC:NaN};
-  const toMin = (h, m) => (h ? parseInt(h,10)*60 : 0) + (m ? parseInt(m,10) : 0);
-
-  // Valor: primeiro "R$ xx,xx" que não seja um adicional ("+R$ 2,00")
-  const vals = [...t.matchAll(/(\+\s?)?R\$\s?(\d{1,4}(?:[.,]\d{3})*[.,]\d{2})/g)];
-  const main = vals.find(m => !m[1]) || vals[0];
-  if(main) out.valor = num(main[2]);
-
-  // Formato Uber: "4 min (1.3 km)" ou "1 h 5 min (45.2 km)"
-  const pairRe = /(?:(\d{1,2})\s?h\s?)?(\d{1,2})\s?min\s?\(\s?(\d{1,3}(?:[.,]\d{1,2})?)\s?km\s?\)/gi;
-  const pairs = [...t.matchAll(pairRe)].map(m => ({min:toMin(m[1],m[2]), km:num(m[3]), at:m.index}));
-  if(pairs.length >= 2){
-    out.minIda=pairs[0].min; out.kmIda=pairs[0].km; out.minC=pairs[1].min; out.kmC=pairs[1].km;
-    return out;
-  }
-  if(pairs.length === 1){
-    const after = t.slice(pairs[0].at, pairs[0].at+60).toLowerCase();
-    const before = t.slice(Math.max(0,pairs[0].at-25), pairs[0].at).toLowerCase();
-    if(/dist[âa]ncia|away/.test(after) && !/viagem|trip/.test(before)){ out.minIda=pairs[0].min; out.kmIda=pairs[0].km; }
-    else { out.minC=pairs[0].min; out.kmC=pairs[0].km; }
-    return out;
-  }
-
-  // Formato genérico (99 e outros): km e min soltos, na ordem em que aparecem
-  const kms = [...t.matchAll(/(\d{1,3}(?:[.,]\d{1,2})?)\s?km\b/gi)].map(m=>num(m[1]));
-  const mins = [...t.matchAll(/(?:(\d{1,2})\s?h\s?)?(\d{1,3})\s?min/gi)].map(m=>toMin(m[1],m[2]));
-  if(kms.length >= 2){ out.kmIda=kms[0]; out.kmC=kms[1]; }
-  else if(kms.length === 1){ out.kmC=kms[0]; }
-  if(mins.length >= 2){ out.minIda=mins[0]; out.minC=mins[1]; }
-  else if(mins.length === 1){ out.minC=mins[0]; }
-  return out;
-}
 
 /* ---------- Configuração ---------- */
 function loadCfg(){
   const saved = store.get("vac-cfg", {});
-  for(const k in CFG_KEYS){ $(CFG_KEYS[k]).value = saved[k] ?? DEFAULTS[k]; }
+  for(const k in CFG_KEYS){
+    const el=$(CFG_KEYS[k]), v = saved[k] ?? DEFAULTS[k];
+    if(el.type==="checkbox") el.checked = !!v; else el.value = v;
+  }
   if(!saved.comb) $("cfgBox").open = true;
 }
-function saveCfg(){ const o={}; for(const k in CFG_KEYS) o[k]=$(CFG_KEYS[k]).value; store.set("vac-cfg", o); }
-function cfg(){
-  const comb=num($("cComb").value), kml=num($("cKml").value), desg=num($("cDesg").value)||0;
-  return {custoKm:(isFinite(comb)&&kml>0 ? comb/kml : 0)+desg, minKm:num($("cMinKm").value), minHora:num($("cMinHora").value),
-    cidade:$("cCidade").value.trim(), vizinhas:$("cVizinhas").value.trim()};
-}
+function saveCfg(){ const o={}; for(const k in CFG_KEYS){ const el=$(CFG_KEYS[k]); o[k]= el.type==="checkbox" ? el.checked : el.value; } store.set("vac-cfg", o); }
+function cfg(){ const o={}; for(const k in CFG_KEYS){ const el=$(CFG_KEYS[k]); o[k]= el.type==="checkbox" ? el.checked : el.value.trim(); } return o; }
+function offer(){ return {valor:$("valor").value, kmIda:$("kmIda").value, minIda:$("minIda").value, kmC:$("kmCorrida").value, minC:$("minCorrida").value, volta:$("volta").checked}; }
 
 /* ---------- Veredito ---------- */
-function evaluate(){
-  const c = cfg();
-  const valor=num($("valor").value), kmIda=num($("kmIda").value)||0, kmC=num($("kmCorrida").value),
-        minIda=num($("minIda").value)||0, minC=num($("minCorrida").value);
-  if(!(valor>0) || !(kmC>0)) return null;
-  const kmTot=kmIda+kmC, lucro=valor-c.custoKm*kmTot, porKm=valor/kmTot;
-  const minTot=minIda+(minC||0), porHora=minTot>0 ? lucro/(minTot/60) : NaN;
-  const okKm=!isFinite(c.minKm)||porKm>=c.minKm, okHora=!isFinite(porHora)||!isFinite(c.minHora)||porHora>=c.minHora;
-  let cls,title,why;
-  if(lucro<=0){ cls="stop"; title="Não vale"; why=`O custo dos ${fmt(kmTot,1)} km passa do valor: você pagaria para rodar.`; }
-  else if(okKm&&okHora){ cls="go"; title="Vale"; why=`Bate suas duas metas, já contando os ${fmt(kmIda,1)} km até o passageiro.`; }
-  else if(okKm||okHora){ cls="maybe"; title="Talvez"; why= okKm ? "Paga bem por km, mas toma muito tempo." : "Rende por hora, mas paga pouco por km rodado."; }
-  else { cls="stop"; title="Não vale"; why="Fica abaixo das suas metas de R$/km e de lucro por hora."; }
-  return {cls,title,why,lucro,porKm,porHora,valor,kmTot};
+let extras = {paradas:0, categoria:"", nota:NaN, dinamica:false};
+let current = null;     /* id da oferta atual no histórico */
+let lastResult = null;
+
+function whyText(r){
+  if(r.lucro<=0) return `O custo dos ${fmt(r.kmTot,1)} km (${brl(r.custo)}) passa do valor: você pagaria para rodar.`;
+  if(!r.fails.length){
+    const ida = r.kmIda>0 ? `, já contando os ${fmt(r.kmIda,1)} km até o passageiro` : "";
+    return r.checks.length ? `Bate todas as suas metas${ida}.` : `Dá lucro${ida}. Defina suas metas para um veredito melhor.`;
+  }
+  return r.fails.map(f => f.k==="ida"
+    ? `Busca de ${fmt(f.val,1)} km (limite ${fmt(f.goal,1)} km)`
+    : `${f.label[0].toUpperCase()+f.label.slice(1)} ${brl(f.val)} (meta ${brl(f.goal)})`).join(" · ") + ".";
 }
 function render(){
-  $("cCustoKm").value = brl(cfg().custoKm);
-  const r = evaluate(), box=$("verdict");
+  const c = cfg();
+  $("cCustoKm").value = brl(KR.custoKm(c)) + "/km";
+  const r = KR.evaluate(offer(), c), box=$("verdict");
+  lastResult = r;
+  $("decide").hidden = !r;
   if(!r){ box.className="verdict"; $("emptyMsg").hidden=false; $("verdictBody").hidden=true; return null; }
   box.className="verdict "+r.cls; $("emptyMsg").hidden=true; $("verdictBody").hidden=false;
-  $("vTitle").textContent=r.title; $("vWhy").textContent=r.why;
+  $("vTitle").textContent=r.title; $("vWhy").textContent=whyText(r);
+  const moneyFail = r.fails.some(f=>f.money) || r.lucro<=0;
+  $("vNeed").hidden = !moneyFail;
+  if(moneyFail) $("vNeed").textContent = `Valeria a partir de ${brl(r.need)}.`;
   $("sLucro").textContent=brl(r.lucro); $("sKm").textContent=brl(r.porKm);
-  $("sHora").textContent=isFinite(r.porHora)?brl(r.porHora):"–";
+  $("sHora").textContent=isFinite(r.porHora)?brl0(r.porHora):"–"; $("sCusto").textContent=brl(r.custo);
+  const w = r.warns.slice(); if(r.kmVolta) w.unshift(`Inclui ${fmt(r.kmVolta,1)} km de volta vazia.`);
+  $("vWarn").hidden = !w.length; $("vWarn").textContent = w.join(" ");
+  const tags = [];
+  if(extras.categoria) tags.push(extras.categoria);
+  if(extras.paradas) tags.push(extras.paradas===1 ? "1 parada" : extras.paradas+" paradas");
+  if(isFinite(extras.nota)) tags.push("★ "+fmt(extras.nota,2));
+  if(extras.dinamica) tags.push("Dinâmica");
+  const tg=$("vTags"); tg.innerHTML=""; tg.hidden=!tags.length;
+  tags.forEach(x=>{ const s=document.createElement("span"); s.className="tag"; s.textContent=x; tg.append(s); });
+  syncDecision();
   return r;
 }
 
-/* ---------- Histórico ---------- */
+/* ---------- Histórico e dia ---------- */
+function hist(){ const h = store.get("vac-hist", []); return Array.isArray(h) ? h : []; }
+function entryFrom(r){ return {cls:r.cls, title:r.title, valor:r.valor, km:r.kmTot, min:r.minTot, porKm:r.porKm, lucro:r.lucro}; }
 function addHistory(r){
   if(!r) return;
-  const h = store.get("vac-hist", []);
-  h.unshift({t:Date.now(), cls:r.cls, title:r.title, valor:r.valor, km:r.kmTot, porKm:r.porKm});
-  store.set("vac-hist", h.slice(0,30)); renderHistory();
+  const h = hist(), now = Date.now();
+  const dup = h.find(x => now-x.t < 10*60*1000 && Math.abs(x.valor-r.valor)<0.005 && Math.abs(x.km-r.kmTot)<0.05);
+  if(dup){ Object.assign(dup, entryFrom(r)); current = dup.id || (dup.id = now); }
+  else { current = now; h.unshift(Object.assign({id:now, t:now, dec:null}, entryFrom(r))); }
+  store.set("vac-hist", h.slice(0,HIST_MAX)); renderHistory();
+}
+function decide(dec){
+  const r = lastResult; if(!r) return;
+  const h = hist(); let e = current && h.find(x=>x.id===current);
+  if(!e){ addHistory(r); return decide(dec); }
+  Object.assign(e, entryFrom(r));
+  e.dec = e.dec===dec ? null : dec;
+  store.set("vac-hist", h); renderHistory(); syncDecision();
+  setStatus(e.dec==="ok" ? "Anotado: corrida aceita." : e.dec==="no" ? "Anotado: corrida recusada." : "Marcação desfeita.");
+}
+function syncDecision(){
+  const e = current && hist().find(x=>x.id===current);
+  $("accBtn").setAttribute("aria-pressed", e && e.dec==="ok" ? "true" : "false");
+  $("rejBtn").setAttribute("aria-pressed", e && e.dec==="no" ? "true" : "false");
 }
 function renderHistory(){
-  const h = store.get("vac-hist", []), ul=$("hist"); ul.innerHTML="";
-  $("histEmpty").hidden = h.length>0;
+  const h = hist(), ul=$("hist"); ul.innerHTML="";
+  $("histEmpty").hidden = h.length>0; $("histClear").hidden = !h.length;
   const color = {go:"var(--go)", maybe:"var(--maybe)", stop:"var(--stop)"};
-  h.forEach(x=>{
+  h.slice(0,40).forEach(x=>{
     const li=document.createElement("li");
     const a=document.createElement("span"); const dot=document.createElement("span");
-    dot.className="dot"; dot.style.background=color[x.cls];
-    a.append(dot, `${new Date(x.t).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}  ${x.title}`);
-    const b=document.createElement("span"); b.textContent=`${brl(x.valor)} · ${fmt(x.km,1)} km · ${brl(x.porKm)}/km`;
+    dot.className="dot"; dot.style.background=color[x.cls]||"var(--line)";
+    const d = new Date(x.t), hoje = KR.sameDay(x.t, Date.now());
+    const when = (hoje ? "" : d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+" ") + d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+    a.append(dot, `${when}  ${x.title}`);
+    if(x.dec){ const m=document.createElement("span"); m.className="mark"; m.textContent = x.dec==="ok" ? "aceita" : "recusada"; a.append(m); }
+    const b=document.createElement("span"); b.className="r"; b.textContent=`${brl(x.valor)} · ${fmt(x.km,1)} km · ${brl(x.porKm)}/km`;
     li.append(a,b); ul.append(li);
   });
+  renderToday(h);
+}
+function renderToday(h){
+  const s = KR.daySummary(h, Date.now()), meta = num(cfg().metaDia);
+  $("todayCard").hidden = !s.n;
+  if(!s.n) return;
+  $("tN").textContent = s.n; $("tBruto").textContent = brl0(s.bruto); $("tLucro").textContent = brl0(s.lucro);
+  $("tHora").textContent = isFinite(s.porHora) ? brl0(s.porHora) : "–";
+  const hasMeta = meta>0; $("tBarWrap").hidden = !hasMeta;
+  const parts = [`${fmt(s.km,1)} km rodados em corrida`, `${s.n} de ${s.vistas} ofertas aceitas`];
+  if(hasMeta){
+    const pct = Math.max(0, Math.min(100, s.lucro/meta*100)); $("tBar").style.width = pct+"%";
+    parts.unshift(s.lucro>=meta ? `Meta de ${brl0(meta)} batida!` : `Faltam ${brl0(meta-s.lucro)} para a meta`);
+  }
+  $("tMeta").textContent = parts.join(" · ");
 }
 
-/* ---------- Entrada de texto ---------- */
+/* ---------- Entrada ---------- */
 function setStatus(t, err){ const s=$("status"); s.textContent=t||""; s.className="status"+(err?" err":""); }
 function fill(d){
   const put=(id,v,dec)=>{ $(id).value = isFinite(v) ? fmt(v,dec) : ""; };
-  $("valor").value = isFinite(d.valor) ? d.valor.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}) : ""; put("kmIda",d.kmIda,1); put("minIda",d.minIda,0); put("kmCorrida",d.kmC,1); put("minCorrida",d.minC,0);
+  $("valor").value = isFinite(d.valor) ? d.valor.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}) : "";
+  put("kmIda",d.kmIda,2); put("minIda",d.minIda,0); put("kmCorrida",d.kmC,1); put("minCorrida",d.minC,0);
+}
+function speak(r){
+  if(!r || !cfg().falar || !window.speechSynthesis) return;
+  try{
+    const u = new SpeechSynthesisUtterance(`${r.title}. ${fmt(r.porKm,2).replace(",", " e ")} por quilômetro. Lucro de ${Math.round(r.lucro)} reais.`);
+    u.lang = "pt-BR"; speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }catch(e){}
+}
+function fromText(text){
+  const d = KR.parseOffer(text);
+  extras = {paradas:d.paradas, categoria:d.categoria, nota:d.nota, dinamica:d.dinamica};
+  fill(d); return d;
 }
 function readText(text, source){
   $("rawText").value = text;
-  const d = parseOffer(text);
-  fill(d);
+  fromText(text); $("volta").checked = false;
   const r = render();
-  if(r){ addHistory(r); setStatus(source ? `Lido ${source}. Confira os números.` : "Confira os números."); }
-  else { $("textBox").open = true; setStatus("Não achei valor e km no texto. Confira o texto abaixo ou digite os valores.", true); }
+  if(r){ addHistory(r); syncDecision(); speak(r); setStatus(source ? `Lido ${source}. Confira os números.` : "Confira os números."); }
+  else { current=null; setStatus("Não achei valor e km no texto. Confira o texto abaixo ou digite os valores.", true); }
 }
 
 $("pasteBtn").onclick = async ()=>{
@@ -282,31 +585,44 @@ $("pasteBtn").onclick = async ()=>{
     if(t && t.trim()) return readText(t, "da área de transferência");
     setStatus("A área de transferência está vazia.", true);
   }catch(e){
-    $("textBox").open = true; $("rawText").focus();
+    $("rawText").focus();
     setStatus("Toque no campo de texto e escolha Colar.");
   }
 };
-$("rawText").addEventListener("input", ()=>{ const d=parseOffer($("rawText").value); fill(d); render(); });
-$("rawText").addEventListener("paste", ()=> setTimeout(()=>{ readText($("rawText").value, "do texto colado"); $("rawText").blur(); }, 0));
+let pasting = false;
+$("rawText").addEventListener("paste", ()=>{ pasting = true; setTimeout(()=>{ pasting=false; readText($("rawText").value, "do texto colado"); $("rawText").blur(); }, 0); });
+$("rawText").addEventListener("input", ()=>{ if(pasting) return; current=null; setStatus(""); fromText($("rawText").value); render(); });
 
 function clearAll(){
-  ["valor","kmIda","minIda","kmCorrida","minCorrida","rawText"].forEach(id=>$(id).value="");
+  FIELDS.concat("rawText").forEach(id=>$(id).value="");
+  $("volta").checked=false; extras={paradas:0,categoria:"",nota:NaN,dinamica:false}; current=null;
   $("placesCard").hidden=true; $("preview").style.display="none"; setStatus(""); render();
 }
 $("clearBtn").onclick = clearAll;
-Object.values(CFG_KEYS).forEach(id=>$(id).addEventListener("input",()=>{saveCfg();render();}));
-["valor","kmIda","minIda","kmCorrida","minCorrida"].forEach(id=>$(id).addEventListener("input",render));
+$("accBtn").onclick = ()=>decide("ok");
+$("rejBtn").onclick = ()=>decide("no");
+$("histClear").onclick = ()=>{ if(confirm("Apagar todo o histórico de ofertas?")){ store.set("vac-hist", []); current=null; renderHistory(); syncDecision(); } };
+Object.values(CFG_KEYS).forEach(id=>$(id).addEventListener($(id).type==="checkbox"?"change":"input",()=>{ saveCfg(); render(); renderToday(hist()); }));
+FIELDS.forEach(id=>$(id).addEventListener("input",render));
+$("volta").addEventListener("change",render);
 
 loadCfg(); renderHistory(); render();
 /* Fora do Claude (Safari / tela de início) o botão Colar consegue ler a área de transferência */
 try{ if(window.top === window && navigator.clipboard && navigator.clipboard.readText) $("pasteBtn").hidden = false; }catch(e){}
 
-/* Texto vindo do Atalho do iPhone: ?t=... ou #t=... */
+/* Oferta vinda do Atalho do iPhone: ?t=texto  ou  ?v=14,80&ki=1,3&mi=4&kc=7,9&mc=16  (também aceita #) */
 (function(){
-  let t = null;
-  try{ t = new URLSearchParams(location.search).get("t"); }catch(e){}
-  if(!t && location.hash.startsWith("#t=")){ try{ t = decodeURIComponent(location.hash.slice(3)); }catch(e){} }
-  if(t){ readText(t, "pelo Atalho"); try{ history.replaceState(null,"",location.pathname); }catch(e){} }
+  let p = null;
+  try{ p = new URLSearchParams(location.search); }catch(e){}
+  if((!p || ![...p.keys()].length) && location.hash.length>1){ try{ p = new URLSearchParams(location.hash.slice(1)); }catch(e){} }
+  if(!p) return;
+  const t = p.get("t");
+  if(t){ readText(t, "pelo Atalho"); }
+  else if(p.get("v")){
+    const d = {valor:num(p.get("v")), kmIda:num(p.get("ki")), minIda:num(p.get("mi")), kmC:num(p.get("kc")), minC:num(p.get("mc"))};
+    fill(d); const r = render(); if(r){ addHistory(r); syncDecision(); speak(r); setStatus("Lido pelo Atalho. Confira os números."); }
+  } else return;
+  try{ history.replaceState(null,"",location.pathname); }catch(e){}
 })();
 
 /* ---------- Leitura de print com o Claude (só funciona aberto pelo Claude) ---------- */
@@ -317,7 +633,7 @@ function renderPlace(el, label, p){
   const strong=document.createElement("strong");
   strong.textContent = label+": "+[p.rua,p.bairro].filter(Boolean).join(", ");
   const small=document.createElement("small");
-  const cands = Array.isArray(p.cidades_possiveis) ? p.cidades_possiveis.filter(Boolean) : [];
+  const cands = Array.isArray(p.cidades_possiveis) ? p.cidades_possiveis.filter(Boolean).map(String) : [];
   const pick = p.cidade || cands[0] || "";
   small.textContent = pick ? (p.confianca==="alta" ? pick : pick+" (provável)") : "Cidade não identificada";
   el.append(strong, small);
@@ -339,40 +655,48 @@ const ERR = {
   session_expired:"Sua sessão expirou. Entre no Claude de novo.",
   invalid_json:"Não consegui ler os dados do print. Tente de novo.",
 };
-let busy=false;
+let busy=false, previewUrl=null;
 async function analyze(file, sample){
   if(busy) return; busy=true;
   const c=cfg();
-  $("preview").src=URL.createObjectURL(file); $("preview").style.display="block";
+  if(previewUrl) URL.revokeObjectURL(previewUrl);
+  previewUrl=URL.createObjectURL(file); $("preview").src=previewUrl; $("preview").style.display="block";
   setStatus("Lendo o print…");
   const ctx=[c.cidade?`O motorista trabalha em: ${c.cidade}.`:"", c.vizinhas?`Cidades vizinhas onde ele também roda: ${c.vizinhas}.`:""].filter(Boolean).join(" ");
   const prompt=`A imagem é um print da tela de oferta de corrida de app de motorista (Uber ou 99), no Brasil. ${ctx}
-Extraia os dados. O print costuma mostrar só rua e bairro: deduza a cidade usando a cidade do motorista, as vizinhas e a distância. Se o bairro existir em mais de uma dessas cidades, liste as possíveis e use confianca "media" ou "baixa".
+Extraia os dados. "valor" é o que o motorista recebe pela corrida (não use valores por km, por minuto, bônus ou dinâmica separados). Distâncias em metros devem virar km (800 m = 0.8).
+O print costuma mostrar só rua e bairro: deduza a cidade usando a cidade do motorista, as vizinhas e a distância. Se o bairro existir em mais de uma dessas cidades, liste as possíveis e use confianca "media" ou "baixa".
 Responda só com JSON (números com ponto decimal, null se não aparecer):
-{"valor":18.5,"km_ate_embarque":1.2,"min_ate_embarque":4,"km_corrida":7.8,"min_corrida":17,
+{"valor":18.5,"km_ate_embarque":1.2,"min_ate_embarque":4,"km_corrida":7.8,"min_corrida":17,"categoria":"UberX","paradas":0,"nota_passageiro":4.9,
  "embarque":{"rua":"...","bairro":"...","cidade":"...","cidades_possiveis":["..."],"confianca":"alta|media|baixa"},
  "destino":{"rua":"...","bairro":"...","cidade":"...","cidades_possiveis":["..."],"confianca":"alta|media|baixa"}}`;
   try{
     const d = await sample.json(prompt, {images:file, modelTier:"quick"});
-    fill({valor:Number(d.valor), kmIda:Number(d.km_ate_embarque), minIda:Number(d.min_ate_embarque), kmC:Number(d.km_corrida), minC:Number(d.min_corrida)});
+    const n = v => (v===null || v===undefined || v==="") ? NaN : Number(v);
+    fill({valor:n(d.valor), kmIda:n(d.km_ate_embarque), minIda:n(d.min_ate_embarque), kmC:n(d.km_corrida), minC:n(d.min_corrida)});
+    extras = {paradas:n(d.paradas)>0?n(d.paradas):0, categoria:typeof d.categoria==="string"?d.categoria.slice(0,20):"", nota:n(d.nota_passageiro), dinamica:false};
+    $("volta").checked=false;
     $("placesCard").hidden=false;
     renderPlace($("pEmbarque"),"Embarque",d.embarque); renderPlace($("pDestino"),"Destino",d.destino);
     if($("pEmbarque").hidden && $("pDestino").hidden) $("placesCard").hidden=true;
-    const r=render(); addHistory(r);
-    setStatus("Confira os números. Se algo saiu errado, é só corrigir.");
+    const r=render();
+    if(r){ addHistory(r); syncDecision(); speak(r); setStatus("Confira os números. Se algo saiu errado, é só corrigir."); }
+    else setStatus("Não achei valor e km no print. Digite os valores.", true);
   }catch(e){
     setStatus(ERR[e&&e.code] || "A leitura falhou. Tente de novo ou digite os valores.", true);
     if(e && ["not_granted","sampling_disabled","images_unavailable"].includes(e.code)) $("printBtn").hidden=true;
   }finally{ busy=false; $("fileIn").value=""; }
 }
 (async()=>{
-  if(!window.claude || !claude.use) return;
-  const sample = await claude.use("sample");
-  if(!sample) return;
-  const lim = await sample.limits().catch(()=>null);
-  if(!lim || !lim.images) return;
-  $("printBtn").hidden=false;
-  $("fileIn").addEventListener("change", e=>{ const f=e.target.files&&e.target.files[0]; if(f) analyze(f, sample); });
+  try{
+    if(!window.claude || !claude.use) return;
+    const sample = await claude.use("sample");
+    if(!sample) return;
+    const lim = await sample.limits().catch(()=>null);
+    if(!lim || !lim.images) return;
+    $("printBtn").hidden=false;
+    $("fileIn").addEventListener("change", e=>{ const f=e.target.files&&e.target.files[0]; if(f) analyze(f, sample); });
+  }catch(e){}
 })();
 </script>
 </body>
