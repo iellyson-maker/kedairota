@@ -300,7 +300,7 @@ var KR = (function(){
 
   function parseOffer(raw){
     var t = normalize(raw);
-    var out = {valor:NaN, kmIda:NaN, minIda:NaN, kmC:NaN, minC:NaN, paradas:0, categoria:"", nota:NaN, dinamica:false};
+    var out = {valor:NaN, kmIda:NaN, minIda:NaN, kmC:NaN, minC:NaN, paradas:0, categoria:"", nota:NaN, dinamica:false, exclusivo:false, bonusPct:0};
 
     /* Valor: primeiro R$ que não seja por km/min nem adicional */
     var money = moneyTokens(t);
@@ -352,6 +352,9 @@ var KR = (function(){
     var mn = t.match(/(?:★|⭐|☆)\s?([1-5][.,]\d{1,2})|(?:^|[^\d.,])([1-5][.,]\d{1,2})\s?(?:★|⭐|☆|estrelas?)/);
     if(mn) out.nota = num(mn[1]||mn[2]);
     out.dinamica = /din[âa]mic|surge/.test(low);
+    out.exclusivo = /\bexclusiv[oa]\b/.test(low);
+    var mb = low.match(/\+\s?(\d{1,2})\s?%\s*(?:de\s)?ganhos/);
+    out.bonusPct = mb ? parseInt(mb[1],10) : 0;
     return out;
   }
 
@@ -454,7 +457,7 @@ function cfg(){ const o={}; for(const k in CFG_KEYS){ const el=$(CFG_KEYS[k]); o
 function offer(){ return {valor:$("valor").value, kmIda:$("kmIda").value, minIda:$("minIda").value, kmC:$("kmCorrida").value, minC:$("minCorrida").value, volta:$("volta").checked}; }
 
 /* ---------- Veredito ---------- */
-let extras = {paradas:0, categoria:"", nota:NaN, dinamica:false};
+let extras = {paradas:0, categoria:"", nota:NaN, dinamica:false, exclusivo:false, bonusPct:0};
 let current = null;     /* id da oferta atual no histórico */
 let lastResult = null;
 
@@ -489,6 +492,8 @@ function render(){
   if(extras.paradas) tags.push(extras.paradas===1 ? "1 parada" : extras.paradas+" paradas");
   if(isFinite(extras.nota)) tags.push("★ "+fmt(extras.nota,2));
   if(extras.dinamica) tags.push("Dinâmica");
+  if(extras.exclusivo) tags.push("Exclusivo");
+  if(extras.bonusPct) tags.push("+"+extras.bonusPct+"% Uber Pro (não incluso)");
   const tg=$("vTags"); tg.innerHTML=""; tg.hidden=!tags.length;
   tags.forEach(x=>{ const s=document.createElement("span"); s.className="tag"; s.textContent=x; tg.append(s); });
   syncDecision();
@@ -568,7 +573,7 @@ function speak(r){
 }
 function fromText(text){
   const d = KR.parseOffer(text);
-  extras = {paradas:d.paradas, categoria:d.categoria, nota:d.nota, dinamica:d.dinamica};
+  extras = {paradas:d.paradas, categoria:d.categoria, nota:d.nota, dinamica:d.dinamica, exclusivo:d.exclusivo, bonusPct:d.bonusPct};
   fill(d); return d;
 }
 function readText(text, source){
@@ -595,7 +600,7 @@ $("rawText").addEventListener("input", ()=>{ if(pasting) return; current=null; s
 
 function clearAll(){
   FIELDS.concat("rawText").forEach(id=>$(id).value="");
-  $("volta").checked=false; extras={paradas:0,categoria:"",nota:NaN,dinamica:false}; current=null;
+  $("volta").checked=false; extras={paradas:0,categoria:"",nota:NaN,dinamica:false,exclusivo:false,bonusPct:0}; current=null;
   $("placesCard").hidden=true; $("preview").style.display="none"; setStatus(""); render();
 }
 $("clearBtn").onclick = clearAll;
@@ -674,7 +679,7 @@ Responda só com JSON (números com ponto decimal, null se não aparecer):
     const d = await sample.json(prompt, {images:file, modelTier:"quick"});
     const n = v => (v===null || v===undefined || v==="") ? NaN : Number(v);
     fill({valor:n(d.valor), kmIda:n(d.km_ate_embarque), minIda:n(d.min_ate_embarque), kmC:n(d.km_corrida), minC:n(d.min_corrida)});
-    extras = {paradas:n(d.paradas)>0?n(d.paradas):0, categoria:typeof d.categoria==="string"?d.categoria.slice(0,20):"", nota:n(d.nota_passageiro), dinamica:false};
+    extras = {paradas:n(d.paradas)>0?n(d.paradas):0, categoria:typeof d.categoria==="string"?d.categoria.slice(0,20):"", nota:n(d.nota_passageiro), dinamica:false, exclusivo:false, bonusPct:0};
     $("volta").checked=false;
     $("placesCard").hidden=false;
     renderPlace($("pEmbarque"),"Embarque",d.embarque); renderPlace($("pDestino"),"Destino",d.destino);

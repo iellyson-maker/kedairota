@@ -139,3 +139,26 @@ test("nota do passageiro não confunde com o valor", () => {
   const e = P("R$ 14,80 4,85 ★ Viagem de 16 min (7,9 km)");
   near(e.nota, 4.85, "nota depois");
 });
+
+test("oferta real Uber (Valinhos): pares sem rótulo, R$/km da Uber ignorado", () => {
+  const t = `08:29 VIVO Valinhos
+UberX Exclusivo
+R$ 6,05
+Est. de R$1,26/km
+★ 4,89 (74)
++10% de ganhos Uber Pro
+7 min (2.3 km)
+Avenida Rosa Belmiro Ramos, Santa Elisa, Valinhos
+4 minutos (2.5 km)
+R. Vitório Baron, 156, Jardim das Figueiras, Valinhos
+Aceitar`;
+  const d = P(t);
+  assert.deepEqual([d.valor, d.minIda, d.kmIda, d.minC, d.kmC], [6.05, 7, 2.3, 4, 2.5]);
+  assert.equal(d.categoria, "UberX");
+  near(d.nota, 4.89, "nota");
+  assert.equal(d.exclusivo, true);
+  assert.equal(d.bonusPct, 10);
+  const r = KR.evaluate(d, CFG);
+  near(Math.round(r.porKm * 100) / 100, 1.26, "bate com o 'Est. de R$1,26/km' da Uber");
+  assert.equal(r.cls, "stop");
+});
