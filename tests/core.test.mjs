@@ -1,4 +1,4 @@
-// Testes do núcleo do Kedai Rota. Rode com: node --test tests/
+// Testes do núcleo do Kedai Rota. Rode com: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
