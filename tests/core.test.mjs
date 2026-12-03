@@ -162,3 +162,18 @@ Aceitar`;
   near(Math.round(r.porKm * 100) / 100, 1.26, "bate com o 'Est. de R$1,26/km' da Uber");
   assert.equal(r.cls, "stop");
 });
+
+test("Scriptable: arquivo gerado está em dia e monta a frase", async () => {
+  const { build } = await import("../tools/build-scriptable.mjs");
+  const file = new URL("../scriptable/kedai-rota.js", import.meta.url);
+  assert.equal(readFileSync(file, "utf8"), build(), "rode: node tools/build-scriptable.mjs");
+  const mod = { exports: {} };
+  new Function("module", readFileSync(file, "utf8"))(mod);
+  const { frase, CONFIG: C, reais } = mod.exports;
+  assert.equal(reais(1234.5, 2), "R$ 1.234,50");
+  const ruim = frase("UberX R$ 6,05 Est. de R$1,26/km 7 min (2.3 km) Rua A 4 minutos (2.5 km) Rua B", C);
+  assert.equal(ruim, "🔴 NÃO VALE · R$ 1,26/km · R$ 12/h · vale a partir de R$ 9,40");
+  const boa = frase("R$ 25,00 3 min (1 km) de distância Viagem de 18 min (9 km)", C);
+  assert.match(boa, /^🟢 VALE · R\$ 2,50\/km · R\$ \d+\/h$/);
+  assert.equal(frase("nada aqui", C), "⚪ Não consegui ler a oferta");
+});
